@@ -13,6 +13,7 @@ import {
   updateQuote,
   type QuoteDetail,
   type QuoteComponentRow,
+  type SolutionOption,
 } from "../../api/quotes";
 import { ApiError } from "../../api/client";
 import { computeQuote, subsidyForKw } from "../../lib/quoteCalculations";
@@ -22,6 +23,7 @@ import LeadSiteImages from "../leads/LeadSiteImages";
 import { listLeadSiteImages, type LeadSiteImage } from "../../api/leadSiteImages";
 import CopyLinkButton from "../../components/CopyLinkButton";
 import AccordionSection from "../../components/AccordionSection";
+import SolutionOptionsEditor from "./SolutionOptionsEditor";
 import DraftRestoredBanner from "../../components/DraftRestoredBanner";
 import { useElapsedMs } from "../../hooks/useElapsedMs";
 import { useDraftAutosave } from "../../hooks/useDraftAutosave";
@@ -44,6 +46,7 @@ type SectionKey =
   | "details"
   | "terms"
   | "components"
+  | "solutions"
   | "siteImages";
 
 // AccordionSection itself lives in src/components/AccordionSection.tsx --
@@ -94,6 +97,8 @@ type FormState = {
   components: QuoteComponentRow[];
   componentsEnabled: boolean;
   componentsPricingEnabled: boolean;
+  /** Alternative system designs, each a lump-sum price + power-flow figures. */
+  solutionOptions: SolutionOption[];
 };
 
 const DEFAULT_FORM: FormState = {
@@ -118,6 +123,7 @@ const DEFAULT_FORM: FormState = {
   components: [],
   componentsEnabled: false,
   componentsPricingEnabled: true,
+  solutionOptions: [],
 };
 
 export default function QuoteBuilderPage() {
@@ -126,7 +132,8 @@ export default function QuoteBuilderPage() {
   const { leadId } = useParams();
   const { setNeedsAmcSetup } = useTour();
 
-  const [activeStepMobile, setActiveStepMobile] = useState(1);
+  // Step 0 is Solution options (first, like the desktop accordion); 1-8 are the original steps.
+  const [activeStepMobile, setActiveStepMobile] = useState(0);
   const isMobile = document.body.classList.contains("mobile-view");
 
   // Wall-clock time spent on this page, from mount to submit — sent as
@@ -232,6 +239,7 @@ export default function QuoteBuilderPage() {
             components: quote.components ?? [],
             componentsEnabled: quote.components_enabled ?? false,
             componentsPricingEnabled: quote.components_pricing_enabled ?? true,
+            solutionOptions: quote.solution_options ?? [],
           };
           fetchedFormRef.current = fetchedForm;
           // Only offer a draft restore while the quote is still editable --
@@ -240,7 +248,7 @@ export default function QuoteBuilderPage() {
           const stored =
             quote.status === "GENERATED" ? readDraft<FormState>(draftKeys.quoteEdit(quote.quote_id)) : null;
           if (stored) {
-            setForm(stored.data);
+            setForm({ ...DEFAULT_FORM, ...stored.data });
             setDraftRestoredAt(stored.timestamp);
           } else {
             setForm(fetchedForm);
@@ -271,11 +279,12 @@ export default function QuoteBuilderPage() {
             })),
             componentsEnabled: false,
             componentsPricingEnabled: true,
+            solutionOptions: [],
           };
           fetchedFormRef.current = fetchedForm;
           const stored = readDraft<FormState>(draftKeys.quoteNew(leadId));
           if (stored) {
-            setForm(stored.data);
+            setForm({ ...DEFAULT_FORM, ...stored.data });
             setDraftRestoredAt(stored.timestamp);
           } else {
             setForm(fetchedForm);
@@ -391,6 +400,7 @@ export default function QuoteBuilderPage() {
     loan?: boolean;
     components?: boolean;
     siteImages?: boolean;
+    solutions?: boolean;
   }>({});
 
   // Single-open-at-a-time accordion for the LHS form — see AccordionSection.
@@ -405,7 +415,7 @@ export default function QuoteBuilderPage() {
   }, [openSection]);
 
   function useSectionFlash(
-    section: "pricing" | "metrics" | "amc" | "loan" | "components" | "siteImages",
+    section: "pricing" | "metrics" | "amc" | "loan" | "components" | "solutions" | "siteImages",
     deps: unknown[],
   ) {
     const mountedRef = useRef(false);
@@ -447,6 +457,7 @@ export default function QuoteBuilderPage() {
     form.amcDurationYears,
     form.amcPost5PlanIds,
   ]);
+  useSectionFlash("solutions", [form.solutionOptions]);
   useSectionFlash("loan", [form.loanAmount, form.loanRatePercent, form.loanTenureYears]);
   useSectionFlash("components", [form.components, form.componentsEnabled, form.componentsPricingEnabled]);
   // Depends on siteImagesPreview too (not just the persisted siteImages) so
@@ -591,6 +602,7 @@ export default function QuoteBuilderPage() {
       components: form.components,
       components_enabled: form.componentsEnabled,
       components_pricing_enabled: form.componentsPricingEnabled,
+      solution_options: form.solutionOptions,
     };
 
     // Captured before the API call, since existingQuote (and therefore
@@ -650,7 +662,8 @@ export default function QuoteBuilderPage() {
 
         <div className="mobile-stepper-header" style={{ marginBottom: "16px" }}>
           <div className="stepper-progress-text" style={{ fontSize: "14px", fontWeight: "bold" }}>
-            Step {activeStepMobile} of 8: {
+            Step {activeStepMobile + 1} of 9: {
+              activeStepMobile === 0 ? "Solution Options" :
               activeStepMobile === 1 ? "System Specs" :
               activeStepMobile === 2 ? "Pricing & Subsidy" :
               activeStepMobile === 3 ? "AMC Setup" :
@@ -661,7 +674,7 @@ export default function QuoteBuilderPage() {
             }
           </div>
           <div className="mobile-stepper-bar" style={{ display: "flex", gap: "4px", marginTop: "8px" }}>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
               <div key={s} className={`stepper-bar-segment ${s <= activeStepMobile ? "active" : ""}`} style={{ flex: 1, height: "4px", backgroundColor: s <= activeStepMobile ? "var(--app-accent)" : "var(--app-border)", borderRadius: "2px" }} />
             ))}
           </div>
@@ -672,6 +685,20 @@ export default function QuoteBuilderPage() {
         )}
 
         <form onSubmit={handleSubmit} noValidate>
+          {activeStepMobile === 0 && (
+            <div className="mobile-step-card animate-slide">
+              <h3>Solution Options</h3>
+              <p className="step-description">Offer on-grid, hybrid, DG backup and other designs side by side, each with its own lump-sum price.</p>
+              <SolutionOptionsEditor
+                options={form.solutionOptions}
+                onChange={(next) => setForm({ ...form, solutionOptions: next })}
+                capacityKw={Number(form.capacity) || 0}
+                locked={locked}
+                variant="mobile"
+              />
+            </div>
+          )}
+
           {activeStepMobile === 1 && (
             <div className="mobile-step-card animate-slide">
               <h3>System Specs</h3>
@@ -1158,6 +1185,8 @@ export default function QuoteBuilderPage() {
                       .filter((img) => img.url != null)
                       .map((img) => ({ imageId: img.image_id, url: img.url as string, fileName: img.file_name }))
                   }
+                  solutionOptions={form.solutionOptions}
+            dailyYield={Number(form.dailyYield) || 4.2}
                   highlightSections={highlightSections}
                 />
               </div>
@@ -1179,7 +1208,7 @@ export default function QuoteBuilderPage() {
 
           {/* Stepper Navigation buttons */}
           <div className="mobile-stepper-controls" style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
-            {activeStepMobile > 1 && (
+            {activeStepMobile > 0 && (
               <button type="button" className="stepper-btn prev-btn" onClick={() => setActiveStepMobile((s) => s - 1)}>
                 ⬅️ Back
               </button>
@@ -1225,6 +1254,20 @@ export default function QuoteBuilderPage() {
       <div className="quote-builder-grid">
         <div className="quote-form-panel no-print">
           <form onSubmit={handleSubmit} noValidate>
+            <AccordionSection
+              id="solutions"
+              title="Solution options"
+              open={openSection === "solutions"}
+              onToggle={toggleSection}
+            >
+              <SolutionOptionsEditor
+                options={form.solutionOptions}
+                onChange={(next) => setForm({ ...form, solutionOptions: next })}
+                capacityKw={Number(form.capacity) || 0}
+                locked={locked}
+              />
+            </AccordionSection>
+
             <AccordionSection id="system" title="System" open={openSection === "system"} onToggle={toggleSection}>
             <div className="quote-field-row">
               <div className="quote-field">
@@ -1816,6 +1859,8 @@ export default function QuoteBuilderPage() {
                 .filter((img) => img.url != null)
                 .map((img) => ({ imageId: img.image_id, url: img.url as string, fileName: img.file_name }))
             }
+            solutionOptions={form.solutionOptions}
+            dailyYield={Number(form.dailyYield) || 4.2}
             highlightSections={highlightSections}
           />
         </div>

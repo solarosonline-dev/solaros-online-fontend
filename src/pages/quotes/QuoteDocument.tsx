@@ -10,7 +10,8 @@ import {
   type QuoteComputeResult,
 } from "../../lib/quoteCalculations";
 import type { PaymentScheduleRow } from "../../api/entityPreferences";
-import type { QuoteComponentRow } from "../../api/quotes";
+import type { QuoteComponentRow, SolutionOption } from "../../api/quotes";
+import SolutionOptionsSection from "./SolutionOptionsSection";
 import {
   formatINRShort as formatINRShortBase,
   formatDate,
@@ -113,6 +114,11 @@ export type QuoteDocumentProps = {
   /** Site design/site-condition photos attached to the lead -- rendered as a
    * 2-per-row grid. Empty/omitted hides the section entirely. */
   siteImages?: { imageId: number; url: string; fileName: string }[];
+  /** Alternative system designs with lump-sum prices + power-flow diagrams.
+   * Empty/omitted hides the section (single-solution quote). */
+  solutionOptions?: SolutionOption[];
+  /** kWh per kW per day, used to scale the solution diagrams' solar curve. */
+  dailyYield?: number;
   /** The customer-facing share link for this quote, if one has been generated
    * yet — rendered as a scannable QR code in the footer so a printed copy can
    * be scanned straight through to online acceptance. Omitted/null hides it. */
@@ -133,6 +139,7 @@ export type QuoteDocumentProps = {
     loan?: boolean;
     components?: boolean;
     siteImages?: boolean;
+    solutions?: boolean;
   };
 };
 
@@ -142,6 +149,8 @@ export default function QuoteDocument({
   validityDays,
   capacityKw,
   siteImages = [],
+  solutionOptions = [],
+  dailyYield,
   panelMake,
   inverterMake,
   panelType,
@@ -194,6 +203,7 @@ export default function QuoteDocument({
   const loanRef = useRef<HTMLElement>(null);
   const componentsRef = useRef<HTMLElement>(null);
   const siteImagesRef = useRef<HTMLElement>(null);
+  const solutionsRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!highlightSections) return;
     // On mobile the LHS form and RHS preview stack into a single column
@@ -210,6 +220,7 @@ export default function QuoteDocument({
       ["components", componentsRef],
       ["loan", loanRef],
       ["amc", amcRef],
+      ["solutions", solutionsRef],
       ["siteImages", siteImagesRef],
       ["metrics", metricsRef],
       ["pricing", pricingRef],
@@ -471,6 +482,14 @@ export default function QuoteDocument({
           </div>
         </section>
       )}
+
+      <SolutionOptionsSection
+        ref={solutionsRef}
+        options={solutionOptions}
+        dailyYield={dailyYield}
+        formatINR={formatINR}
+        className={flashClass("solutions").trim()}
+      />
 
       <section ref={pricingRef} className={`qdoc-section${flashClass("pricing")}`}>
         <h2>Commercial summary</h2>

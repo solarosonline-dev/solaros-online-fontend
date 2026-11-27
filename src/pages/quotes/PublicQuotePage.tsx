@@ -250,6 +250,8 @@ export default function PublicQuotePage() {
           branding={documentBranding}
           shareUrl={typeof window !== "undefined" ? window.location.href : null}
           signatureAction={signatureAction}
+          dailyYield={quote.daily_yield ?? 4.2}
+          solutionOptions={data.quote.solution_options ?? []}
           siteImages={(data.site_images ?? []).map((img) => ({
             imageId: img.image_id,
             url: img.url,
