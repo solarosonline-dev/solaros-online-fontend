@@ -6,8 +6,8 @@ import "./SolutionOptionsSection.css";
 
 /** Customer-facing "choose your solution" block. Every option gets its own
  * panel -- description, highlights, power-flow diagram, installer notes and,
- * at the end, its own lump-sum price. There is deliberately no single price
- * on top: each solution is priced independently. Rendered inside
+ * at the end, its own lump-sum price. Prices sit in the comparison table and at the end of each panel;
+ * there is no single quote-wide price on top, each solution is priced independently. Rendered inside
  * QuoteDocument, so it's identical in the admin preview and the public page. */
 const SolutionOptionsSection = forwardRef<
   HTMLElement,
@@ -32,6 +32,7 @@ const SolutionOptionsSection = forwardRef<
                 <th>Grid</th>
                 <th>DG</th>
                 <th>Battery</th>
+                <th>Lump sum price</th>
               </tr>
             </thead>
             <tbody>
@@ -41,9 +42,10 @@ const SolutionOptionsSection = forwardRef<
                   <tr key={o.option_id}>
                     <td>{o.name}</td>
                     <td>{o.solar_kw != null ? formatKw(o.solar_kw) : "—"}</td>
-                    <td>{meta.grid ? (o.grid_kw != null ? formatKw(o.grid_kw) : "Yes") : "—"}</td>
+                    <td>{meta.grid ? "Yes" : "—"}</td>
                     <td>{meta.dg ? (o.dg_kw != null ? formatKw(o.dg_kw) : "Yes") : "—"}</td>
                     <td>{meta.battery ? (o.battery_kwh != null ? `${o.battery_kwh} kWh` : "Yes") : "—"}</td>
+                    <td className="qsol-table-price">{formatINR(o.lump_sum_price)}</td>
                   </tr>
                 );
               })}

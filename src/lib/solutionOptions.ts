@@ -97,7 +97,7 @@ export function newSolutionOption(type: SolutionType, capacityKw: number): Solut
     description: meta.blurb,
     notes: null,
     solar_kw: capacityKw || null,
-    grid_kw: meta.grid ? load : null,
+    grid_kw: null,
     dg_kw: meta.dg ? load : null,
     load_kw: load,
     battery_kwh: meta.battery ? Math.round(capacityKw * 2) : null,

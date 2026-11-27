@@ -51,7 +51,7 @@ export default function SolutionOptionsEditor({
       // Keep a custom name; only swap it when it was still the old default.
       name: o.name === prevMeta.label ? meta.label : o.name,
       description: o.description === prevMeta.blurb ? meta.blurb : o.description,
-      grid_kw: meta.grid ? (o.grid_kw ?? load) : null,
+      grid_kw: null,
       dg_kw: meta.dg ? (o.dg_kw ?? load) : null,
       battery_kwh: meta.battery ? (o.battery_kwh ?? Math.round(capacityKw * 2)) : null,
     });
@@ -134,12 +134,6 @@ export default function SolutionOptionsEditor({
                 <label htmlFor={`so-load-${k}`}>Site load (kW)</label>
                 <input id={`so-load-${k}`} type="number" min="0" step="any" value={o.load_kw ?? ""} onChange={(e) => update(k, { load_kw: num(e.target.value) })} />
               </div>
-              {meta.grid && (
-                <div className={F}>
-                  <label htmlFor={`so-grid-${k}`}>Grid (kW)</label>
-                  <input id={`so-grid-${k}`} type="number" min="0" step="any" value={o.grid_kw ?? ""} onChange={(e) => update(k, { grid_kw: num(e.target.value) })} />
-                </div>
-              )}
               {meta.battery && (
                 <div className={F}>
                   <label htmlFor={`so-bat-${k}`}>Battery (kWh)</label>
