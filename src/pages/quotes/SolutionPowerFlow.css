@@ -1,0 +1,203 @@
+/* Light "energy bus" panel: sources across the top, a shared bus, the load
+   below. Prints as shown. */
+.spf {
+  --spf-ink: #f1f5f9;
+  --spf-muted: #94a3b8;
+  --spf-line: #1e293b;
+  background: #0b1220;
+  color: var(--spf-ink);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 14px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.spf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.spf-toggle {
+  display: inline-flex;
+  border: 1px solid var(--spf-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: transparent;
+}
+.spf-toggle button {
+  background: transparent;
+  color: var(--spf-muted);
+  border: 0;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.spf-toggle button:hover:not(.active) {
+  background: #162033;
+}
+.spf-toggle button.active {
+  background: #22d3ee;
+  color: #06202a;
+}
+.spf-hour {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--spf-muted);
+  flex: 1 1 180px;
+  max-width: 280px;
+}
+.spf-hour input {
+  accent-color: #22d3ee;
+}
+.spf-diagram,
+.spf-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.spf-node {
+  fill: #070c17;
+  stroke: #25324a;
+  stroke-width: 1.5;
+}
+.spf-node-label {
+  fill: var(--spf-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.spf-node-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+.spf-node-sub {
+  fill: var(--spf-muted);
+  font-size: 11px;
+}
+.spf-ctrl {
+  fill: #070c17;
+  stroke: #22d3ee;
+  stroke-width: 2.5;
+}
+.spf-ctrl-title {
+  fill: #22d3ee;
+  font-size: 15px;
+  font-weight: 700;
+}
+.spf-ctrl-sub {
+  fill: var(--spf-muted);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.spf-bus {
+  fill: #e8edf4;
+  stroke: var(--spf-line);
+  stroke-width: 1.5;
+}
+.spf-bus-text {
+  fill: var(--spf-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.spf-link {
+  stroke: #26324a;
+  stroke-width: 3;
+  stroke-dasharray: 7 6;
+}
+.spf-link.active {
+  animation: spf-flow 1s linear infinite;
+}
+.spf-link.active.reverse {
+  animation-direction: reverse;
+}
+@keyframes spf-flow {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spf-link.active {
+    animation: none;
+  }
+}
+.spf-grid {
+  stroke: #1e293b;
+}
+.spf-axis {
+  fill: var(--spf-muted);
+  font-size: 11px;
+}
+.spf-series {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.spf-marker {
+  stroke: #cbd5e1;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.spf-legend {
+  display: flex;
+  gap: 18px;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--spf-line);
+  font-size: 13px;
+  color: var(--spf-muted);
+}
+.spf-legend li::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  background: var(--c);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.spf-caption {
+  color: var(--spf-ink);
+  font-weight: 700;
+  font-size: 14px;
+  margin: 12px 0;
+  padding-left: 10px;
+  border-left: 4px solid #22d3ee;
+}
+.spf-stats {
+  margin: 6px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.spf-stats div {
+  background: #070c17;
+  border: 1px solid #25324a;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.spf-stats span {
+  display: block;
+  font-size: 12px;
+  color: var(--spf-muted);
+}
+.spf-stats strong {
+  font-size: 20px;
+  color: var(--spf-ink);
+}
+.spf-disclaimer {
+  font-size: 11px;
+  color: var(--spf-muted);
+  margin: 10px 0 0;
+}
+@media (max-width: 520px) {
+  .spf-stats {
+    grid-template-columns: 1fr;
+  }
+}

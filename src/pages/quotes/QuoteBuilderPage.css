@@ -1052,3 +1052,38 @@
   font-size: 13px;
   color: var(--app-text);
 }
+
+/* Solution options editor (alternative system designs) */
+.qsolopt-card {
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.qsolopt-card legend {
+  font-weight: 600;
+  padding: 0 6px;
+}
+.qsolopt .quote-terms-add-row select {
+  flex: 1;
+  min-width: 0;
+}
+
+.quote-btn:hover:not(:disabled) {
+  background: var(--app-bg);
+  border-color: var(--app-text-muted);
+}
+.quote-btn.primary:hover:not(:disabled) {
+  background: var(--app-accent-hover);
+  border-color: var(--app-accent-hover);
+}
+.qsolopt .quote-terms-add-row select {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 7px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  color: var(--app-text);
+}

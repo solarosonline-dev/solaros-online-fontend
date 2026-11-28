@@ -26,6 +26,27 @@ export type QuoteComponentRow = {
   specification: string | null;
 };
 
+export type SolutionType = "ONGRID" | "OFFGRID" | "HYBRID" | "ONGRID_DG" | "OFFGRID_DG" | "ZERO_EXPORT";
+
+/** One alternative system design offered on a quote, priced as a lump sum.
+ * The kW fields only drive the power-flow diagram (see SolutionPowerFlow). */
+export type SolutionOption = {
+  option_id: string;
+  type: SolutionType;
+  name: string;
+  lump_sum_price: number;
+  recommended: boolean;
+  description: string | null;
+  /** Free-text advice/remarks the installer wants to show under this solution. */
+  notes: string | null;
+  solar_kw: number | null;
+  grid_kw: number | null;
+  dg_kw: number | null;
+  load_kw: number | null;
+  battery_kwh: number | null;
+  highlights: string[];
+};
+
 export type QuoteListItem = {
   quote_id: number;
   quote_number: string;
@@ -68,6 +89,9 @@ export type QuoteDetail = {
   components: QuoteComponentRow[] | null;
   components_enabled: boolean | null;
   components_pricing_enabled: boolean | null;
+  /** Alternative system designs offered side by side; null/empty = a
+   * single-solution quote. Needs the backend's solution_options column. */
+  solution_options: SolutionOption[] | null;
   /** Present (non-null) once the quote is ACCEPTED -- see
    * QuoteSettingsSnapshot. */
   settings_snapshot: QuoteSettingsSnapshot | null;
@@ -105,6 +129,7 @@ export type QuoteInput = {
   components?: QuoteComponentRow[];
   components_enabled?: boolean;
   components_pricing_enabled?: boolean;
+  solution_options?: SolutionOption[];
   /** Only meaningful on create — see createQuote. Never sent on update. */
   generation_duration_ms?: number;
 };

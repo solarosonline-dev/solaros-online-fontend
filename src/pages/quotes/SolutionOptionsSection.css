@@ -1,0 +1,71 @@
+.qsol-panel {
+  border: 1.5px solid var(--app-border, #d0d0d0);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 16px;
+  background: #fff;
+  break-inside: avoid;
+}
+.qsol-panel.recommended {
+  border-color: var(--qdoc-primary);
+}
+.qsol-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.qsol-head h3 {
+  margin: 2px 0 0;
+  font-size: 19px;
+}
+.qsol-type {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+.qsol-badge {
+  background: var(--qdoc-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.qsol-desc {
+  margin: 8px 0;
+}
+.qsol-highlights {
+  margin: 0 0 4px;
+  padding-left: 20px;
+}
+.qsol-notes {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--qdoc-primary);
+  background: #fafafa;
+  border-radius: 0 8px 8px 0;
+}
+.qsol-notes p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.qsol-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-border, #d0d0d0);
+}
+.qsol-price-row strong {
+  font-size: 24px;
+}
+
+.qsol-table-price {
+  font-weight: 700;
+  white-space: nowrap;
+}
